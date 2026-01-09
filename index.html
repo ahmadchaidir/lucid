@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Crooud Lucid — Wireflow Prototype</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#111823;
+      --panel2:#0f1520;
+      --line:#223043;
+      --text:#e7eef9;
+      --muted:#9bb0c9;
+      --soft:#cfe1ff;
+      --danger:#ff6b6b;
+      --warn:#ffd166;
+      --ok:#7bd389;
+      --chip:#1a2536;
+      --btn:#1e2b3e;
+      --btn2:#24344c;
+      --focus:#4aa3ff;
+      --shadow: 0 8px 30px rgba(0,0,0,.35);
+      --radius:14px;
+      --radius2:10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:linear-gradient(180deg, #070a0f, #0b0f14 30%, #0b0f14);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .app{display:flex; min-height:100vh;}
+    .sidebar{
+      width:260px;
+      background:rgba(17,24,35,.92);
+      border-right:1px solid var(--line);
+      padding:18px 14px;
+      position:sticky; top:0; height:100vh;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 10px 14px;
+      border-bottom:1px solid var(--line);
+      margin-bottom:14px;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:10px;
+      background:linear-gradient(135deg,#1f2b3c,#152033);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+    }
+    .brand h1{font-size:14px; margin:0; letter-spacing:.2px}
+    .brand .sub{font-size:12px; color:var(--muted); margin-top:2px}
+    .nav{
+      display:flex; flex-direction:column; gap:6px;
+      padding:8px 6px;
+    }
+    .nav button{
+      text-align:left;
+      padding:10px 10px;
+      border-radius:12px;
+      background:transparent;
+      border:1px solid transparent;
+      color:var(--text);
+      cursor:pointer;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .nav button:hover{background:rgba(255,255,255,.04)}
+    .nav button.active{
+      background:rgba(74,163,255,.10);
+      border-color:rgba(74,163,255,.25);
+    }
+    .nav small{color:var(--muted)}
+    .content{flex:1; padding:18px 18px 28px;}
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 12px;
+      background:rgba(17,24,35,.6);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      position:sticky; top:14px; z-index:10;
+      backdrop-filter: blur(8px);
+    }
+    .topbar .left{display:flex; gap:10px; align-items:center}
+    .topbar .right{display:flex; gap:10px; align-items:center}
+    .chip{
+      background:var(--chip);
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex; gap:8px; align-items:center;
+    }
+    select, input, textarea{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      color:var(--text);
+      border-radius:10px;
+      padding:10px 10px;
+      outline:none;
+      width:100%;
+      font-family:var(--sans);
+    }
+    textarea{min-height:140px; resize:vertical}
+    select:focus, input:focus, textarea:focus{border-color:rgba(74,163,255,.6); box-shadow:0 0 0 3px rgba(74,163,255,.12)}
+    .btn{
+      background:var(--btn);
+      border:1px solid var(--line);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+    }
+    .btn:hover{background:var(--btn2)}
+    .btn.primary{border-color:rgba(74,163,255,.35); background:rgba(74,163,255,.12)}
+    .btn.primary:hover{background:rgba(74,163,255,.18)}
+    .btn.danger{border-color:rgba(255,107,107,.35); background:rgba(255,107,107,.10)}
+    .btn:disabled{opacity:.45; cursor:not-allowed}
+    .grid{display:grid; gap:12px}
+    .grid.two{grid-template-columns: 1.1fr .9fr}
+    .grid.three{grid-template-columns: 1fr 1fr 1fr}
+    .card{
+      background:rgba(17,24,35,.75);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+    .card h2{margin:0 0 6px; font-size:14px}
+    .muted{color:var(--muted); font-size:12px; line-height:1.5}
+    .row{display:flex; gap:10px; align-items:center}
+    .row.wrap{flex-wrap:wrap}
+    .spacer{height:12px}
+    .hr{height:1px; background:var(--line); margin:12px 0}
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:12px;
+      border:1px solid var(--line);
+    }
+    .table th, .table td{
+      font-size:12px;
+      text-align:left;
+      padding:10px;
+      border-bottom:1px solid rgba(34,48,67,.7);
+      vertical-align:top;
+    }
+    .table th{color:var(--muted); background:rgba(255,255,255,.02)}
+    .badge{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      display:inline-flex; gap:6px; align-items:center;
+    }
+    .b-ok{border-color:rgba(123,211,137,.35); background:rgba(123,211,137,.10); color:#bff0c8}
+    .b-warn{border-color:rgba(255,209,102,.35); background:rgba(255,209,102,.10); color:#ffe6b0}
+    .b-bad{border-color:rgba(255,107,107,.35); background:rgba(255,107,107,.10); color:#ffd0d0}
+    .b-grey{border-color:rgba(155,176,201,.25); background:rgba(155,176,201,.08); color:#cfe1ff}
+    .banner{
+      border:1px solid rgba(155,176,201,.25);
+      background:rgba(155,176,201,.08);
+      border-radius:14px;
+      padding:10px 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      margin-top:12px;
+    }
+    .banner strong{font-size:12px}
+    .banner .text{font-size:12px; color:var(--soft); line-height:1.45}
+    .banner .close{background:transparent; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:6px 9px; cursor:pointer}
+    .pill{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background:rgba(255,255,255,.03);
+      font-family:var(--mono);
+    }
+    .screen{display:none}
+    .screen.active{display:block}
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.55);
+      display:none;
+      align-items:center; justify-content:center;
+      padding:16px;
+      z-index:50;
+    }
+    .modal-backdrop.show{display:flex}
+    .modal{
+      width:min(540px, 100%);
+      background:rgba(17,24,35,.95);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .modal h3{margin:0 0 8px; font-size:14px}
+    .modal p{margin:0 0 10px; font-size:12px; color:var(--soft); line-height:1.55}
+    .dots{display:flex; gap:6px; margin:10px 0}
+    .dot{width:8px; height:8px; border-radius:99px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.10)}
+    .dot.on{background:rgba(74,163,255,.60); border-color:rgba(74,163,255,.50)}
+    .split{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:12px;
+    }
+    .lock{
+      opacity:.55;
+      pointer-events:none;
+      filter:saturate(.8);
+    }
+    .tiny{font-size:11px; color:var(--muted)}
+    .kbd{font-family:var(--mono); font-size:11px; padding:2px 6px; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.02)}
+  </style>
+</head>
+
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Crooud Lucid</h1>
+        <div class="sub">Wireflow Prototype</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button data-nav="login" class="active">Login <small>internal</small></button>
+      <button data-nav="clients">Clients <small>list & setup</small></button>
+      <button data-nav="campaigns">Campaigns <small>per client</small></button>
+      <button data-nav="overview">Campaign Overview <small>hub</small></button>
+      <button data-nav="objectives">Objectives & KRs <small>intent</small></button>
+      <button data-nav="kpis">KPIs <small>evaluation lens</small></button>
+      <button data-nav="generate">Generate Report <small>wizard</small></button>
+      <button data-nav="reports">Reports <small>draft → approve</small></button>
+      <button data-nav="settings">Settings <small>minimal</small></button>
+    </div>
+
+    <div class="hr"></div>
+    <div class="muted" style="padding:0 10px;">
+      Tips: use <span class="kbd">Clients</span> → <span class="kbd">Campaigns</span> → <span class="kbd">KPIs</span> → <span class="kbd">Generate</span>.
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div class="left">
+        <div class="chip">
+          <span class="pill">Client</span>
+          <select id="activeClientSelect"></select>
+        </div>
+        <div class="chip">
+          <span class="pill">Campaign</span>
+          <select id="activeCampaignSelect"></select>
+        </div>
+      </div>
+      <div class="right">
+        <div class="chip">
+          <span class="pill">Mode</span>
+          <label class="tiny"><input type="checkbox" id="externalMode" /> External SaaS</label>
+        </div>
+        <div class="chip">
+          <span class="pill">Report</span>
+          <label class="tiny"><input type="checkbox" id="negativeMode" /> Negative</label>
+        </div>
+        <button class="btn" id="resetBtn">Reset demo</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <section class="screen active" id="screen-login">
+      <div class="spacer"></div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Login</h2>
+          <div class="muted">Internal access only (wireflow). No real authentication.</div>
+          <div class="spacer"></div>
+
+          <label class="muted">Email</label>
+          <input id="loginEmail" placeholder="you@company.com" />
+          <div class="spacer"></div>
+
+          <label class="muted">Password</label>
+          <input id="loginPass" type="password" placeholder="••••••••" />
+          <div class="spacer"></div>
+
+          <div class="row">
+            <button class="btn primary" id="loginBtn">Login</button>
+            <span class="muted">This will show onboarding once.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Prototype scope</h2>
+          <div class="muted">
+            This file simulates: client setup → campaign definition → objectives/KPIs → report draft → edit → approve → export.
+            <div class="hr"></div>
+            Trust moments included:
+            <ul>
+              <li>Data availability warning</li>
+              <li>AI draft labeling</li>
+              <li>Approval locks before export</li>
+              <li>Negative performance tone safeguards</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="screen" id="screen-clients">
+      <div class="spacer"></div>
+
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0;">Clients</h2>
+          <div class="muted">Clients define interpretation context, not data collection.</div>
+        </div>
+        <button class="btn primary" id="openAddClient">Add Client</button>
+      </div>
+
+      <div id="clientsBanner"></div>
+
+      <div class="spacer"></div>
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Domain</th>
+              <th>Client Type</th>
+              <th>Integration (GSC/GA)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="clientsTbody"></tbody>
+        </table>
+
+        <div class="spacer"></div>
+        <div class="muted" id="clientsEmpty"></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="card" id="clientFormCard" style="display:none;">
+        <h2 id="clientFormTitle">Add New Client</h2>
+        <div class="muted">Client type helps Lucid interpret performance data more accurately. It does not change how data is collected.</div>
+        <div class="spacer"></div>
+
+        <div class="grid three">
+          <div>
+            <label class="muted">Client Name</label>
+            <input id="clientName" placeholder="Example Co." />
+          </div>
+          <div>
+            <label class="muted">Domain</label>
+            <input id="clientDomain" placeholder="example.com" />
+          </div>
+          <div>
+            <label class="muted">Client Type</label>
+            <select id="clientType">
+              <option value="B2B Services">B2B Services</option>
+              <option value="B2C Content">B2C Content</option>
+              <option value="Ecommerce">Ecommerce</option>
+              <option value="Corporate / Institutional">Corporate / Institutional</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="grid two">
+          <div class="card" style="background:rgba(255,255,255,.02);">
+            <h2>Integration</h2>
+            <div class="muted">Connect now or later. Lucid will warn when insights are limited.</div>
+            <div class="spacer"></div>
+
+            <div class="row wrap">
+              <label class="chip"><input type="checkbox" id="gscConnected" /> GSC Connected</label>
+              <label class="chip"><input type="checkbox" id="gaConnected" /> GA Connected (optional)</label>
+            </div>
+
+            <div class="spacer"></div>
+            <div class="muted" id="integrationHint">Data from this source is currently unavailable.</div>
+          </div>
+
+          <div class="card" style="background:rgba(255,255,255,.02);">
+            <h2>Actions</h2>
+            <div class="muted">Save will set this client as active.</div>
+            <div class="spacer"></div>
+            <div class="row wrap">
+              <button class="btn primary" id="saveClientBtn">Save Client</button>
+              <button class="btn" id="cancelClientBtn">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPAIGNS -->
+    <section class="screen" id="screen-campaigns">
+      <div class="spacer"></div>
+
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0;">Campaigns</h2>
+          <div class="muted">A campaign defines timeframe, objectives, and KPIs used to evaluate performance.</div>
+        </div>
+        <button class="btn primary" id="openAddCampaign">Create Campaign</button>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="card">
+        <div class="muted" id="campaignsHint"></div>
+        <div class="spacer"></div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Timeframe</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="campaignsTbody"></tbody>
+        </table>
+
+        <div class="spacer"></div>
+        <div class="muted" id="campaignsEmpty"></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="card" id="campaignFormCard" style="display:none;">
+        <h2 id="campaignFormTitle">Create Campaign</h2>
+        <div class="spacer"></div>
+
+        <div class="grid three">
+          <div style="grid-column: span 2;">
+            <label class="muted">Campaign Title</label>
+            <input id="campaignTitle" placeholder="SEO Growth — Q1" />
+          </div>
+          <div>
+            <label class="muted">Status</label>
+            <select id="campaignStatus">
+              <option>Active</option>
+              <option>Paused</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="grid two">
+          <div>
+            <label class="muted">Start</label>
+            <input id="campaignStart" type="date" />
+          </div>
+          <div>
+            <label class="muted">End</label>
+            <input id="campaignEnd" type="date" />
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="row wrap">
+          <button class="btn primary" id="saveCampaignBtn">Save Campaign</button>
+          <button class="btn" id="cancelCampaignBtn">Cancel</button>
+          <span class="muted">Next: define Objectives & KPIs.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section class="screen" id="screen-overview">
+      <div class="spacer"></div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Campaign Overview</h2>
+          <div class="muted">Control center for setup and reporting.</div>
+          <div class="hr"></div>
+
+          <div id="overviewSummary" class="muted"></div>
+          <div class="spacer"></div>
+
+          <div class="row wrap">
+            <button class="btn" data-go="objectives">Define Objectives</button>
+            <button class="btn" data-go="kpis">Define KPIs</button>
+            <button class="btn primary" data-go="generate">Generate New Report</button>
+          </div>
+
+          <div id="dataLimitedBanner"></div>
+        </div>
+
+        <div class="card">
+          <h2>Recent Reports</h2>
+          <div class="muted">Draft → Review → Approve is explicit.</div>
+          <div class="spacer"></div>
+          <div id="recentReports" class="muted"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OBJECTIVES -->
+    <section class="screen" id="screen-objectives">
+      <div class="spacer"></div>
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0;">Objectives & Key Results</h2>
+          <div class="muted">Objectives describe intent. Key results translate intent into measurable outcomes.</div>
+        </div>
+        <button class="btn primary" id="addObjectiveBtn">Add Objective</button>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="card">
+        <div id="objectivesList"></div>
+        <div class="muted" id="objectivesEmpty"></div>
+      </div>
+    </section>
+
+    <!-- KPIS -->
+    <section class="screen" id="screen-kpis">
+      <div class="spacer"></div>
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0;">KPIs</h2>
+          <div class="muted">KPIs are used to monitor progress toward campaign objectives on a regular basis.</div>
+        </div>
+        <button class="btn primary" id="addKpiBtn">Add KPI</button>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="card">
+        <div class="row wrap">
+          <button class="btn" id="useRecommendedKpis">Use recommended KPIs</button>
+          <span class="muted">Template-based (recommended) or custom KPI.</span>
+        </div>
+        <div class="spacer"></div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>KPI</th>
+              <th>Metric</th>
+              <th>Target</th>
+              <th>Tolerance</th>
+              <th>Direction</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="kpisTbody"></tbody>
+        </table>
+
+        <div class="spacer"></div>
+        <div class="muted" id="kpisEmpty"></div>
+      </div>
+    </section>
+
+    <!-- GENERATE -->
+    <section class="screen" id="screen-generate">
+      <div class="spacer"></div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Generate Report</h2>
+          <div class="muted">Step 1 — Select period and comparison.</div>
+          <div class="spacer"></div>
+
+          <label class="muted">Reporting Period</label>
+          <input id="reportPeriod" placeholder="March 2026" />
+          <div class="spacer"></div>
+
+          <label class="muted">Comparison</label>
+          <select id="reportComparison">
+            <option>Previous period</option>
+            <option>Same period last year</option>
+            <option>None</option>
+          </select>
+
+          <div class="spacer"></div>
+          <button class="btn primary" id="toStep2Btn">Continue</button>
+        </div>
+
+        <div class="card">
+          <h2>Data availability check</h2>
+          <div class="muted">Step 2 — Lucid indicates limitations before drafting.</div>
+          <div class="spacer"></div>
+
+          <div id="dataCheckBox" class="banner">
+            <div>
+              <strong>Ready to draft.</strong>
+              <div class="text">Connect data sources to reduce limited insight drafts.</div>
+            </div>
+            <button class="close" id="refreshDataCheck">Refresh</button>
+          </div>
+
+          <div class="spacer"></div>
+
+          <button class="btn primary" id="generateReportBtn">Generate Draft Report</button>
+          <div class="spacer"></div>
+          <div class="muted" id="genHint">No spinner hype. Just clear progress states.</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="card" id="genProgress" style="display:none;">
+        <h2>Report Generation Status</h2>
+        <div class="muted" id="progressText">Fetching performance data…</div>
+        <div class="spacer"></div>
+        <div class="row wrap">
+          <span class="badge" id="p1">Fetching Data</span>
+          <span class="badge" id="p2">Evaluating KPIs</span>
+          <span class="badge" id="p3">Generating AI Drafts</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="screen" id="screen-reports">
+      <div class="spacer"></div>
+
+      <div id="firstReportBanner"></div>
+
+      <div class="grid two">
+        <div class="card">
+          <h2>Report Overview</h2>
+          <div class="muted" id="reportHeader">No report yet. Generate one.</div>
+
+          <div id="negativeOverviewBanner"></div>
+
+          <div class="spacer"></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Section</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="sectionsTbody"></tbody>
+          </table>
+
+          <div class="spacer"></div>
+          <div class="row wrap">
+            <button class="btn primary" id="goExportBtn">Final Review & Export</button>
+            <span class="muted" id="exportHint"></span>
+          </div>
+        </div>
+
+        <div class="card" id="sectionDetailCard">
+          <h2>Section Detail</h2>
+          <div class="muted">Open a section to review and approve.</div>
+          <div class="spacer"></div>
+
+          <div id="sectionDetailInner" class="muted">No section selected.</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="card" id="exportCard" style="display:none;">
+        <h2>Final Review & Export</h2>
+        <div id="exportBanner"></div>
+        <div class="spacer"></div>
+        <button class="btn primary" id="exportBtn" disabled>Export PDF</button>
+        <span class="muted" id="exportResult"></span>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen" id="screen-settings">
+      <div class="spacer"></div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Settings (Minimal MVP)</h2>
+          <div class="muted">Users (admin), Context Events (admin), Metric Registry (read-only).</div>
+          <div class="hr"></div>
+          <div class="muted">
+            This wireflow does not implement full settings. It exists to show navigation completeness.
+          </div>
+        </div>
+        <div class="card">
+          <h2>Context Events</h2>
+          <div class="muted">
+            During this reporting period, a Google update was rolled out. While direct causation cannot be confirmed, the timing may be relevant when interpreting performance changes.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ONBOARDING MODAL -->
+<div class="modal-backdrop" id="onboardingBackdrop" aria-hidden="true">
+  <div class="modal">
+    <div class="row" style="justify-content:space-between;">
+      <h3 id="obTitle">Welcome</h3>
+      <button class="btn" id="obSkip">Skip</button>
+    </div>
+    <p id="obBody">…</p>
+    <div class="dots" id="obDots"></div>
+    <div class="row" style="justify-content:flex-end;">
+      <button class="btn primary" id="obNext">Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- STATE ----------
+  const state = {
+    loggedIn: false,
+    onboardingSeen: false,
+    externalMode: false,
+    negativeMode: false,
+
+    activeClientId: null,
+    activeCampaignId: null,
+
+    clients: [],
+    campaigns: [],      // {id, clientId, title, start, end, status}
+    objectives: {},     // campaignId -> [{id,title,desc,krs:[{name,metric,target}]}]
+    kpis: {},           // campaignId -> [{id,name,metric,target,tolerance,direction}]
+    reports: {},        // campaignId -> [{id, period, status, sections:[...] }]
+  };
+
+  const SECTION_TEMPLATES = [
+    "Executive Summary",
+    "KPI Status",
+    "Traffic & Visibility",
+    "Keyword & Ranking",
+    "Page & Content",
+    "Technical Snapshot",
+    "Context Notes",
+    "Directional Recommendations"
+  ];
+
+  // ---------- HELPERS ----------
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const uid = () => Math.random().toString(16).slice(2,10);
+
+  function persist() {
+    localStorage.setItem("lucid_wireflow_state", JSON.stringify(state));
+  }
+  function load() {
+    const raw = localStorage.getItem("lucid_wireflow_state");
+    if (!raw) return;
+    try {
+      const obj = JSON.parse(raw);
+      Object.assign(state, obj);
+    } catch {}
+  }
+  function resetAll() {
+    localStorage.removeItem("lucid_wireflow_state");
+    location.reload();
+  }
+
+  function setScreen(key){
+    $$(".screen").forEach(s => s.classList.remove("active"));
+    $("#screen-" + key).classList.add("active");
+    $$(".nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === key));
+    renderAll();
+  }
+
+  function ensureActiveClientCampaign(){
+    // active client
+    if (state.clients.length && !state.activeClientId) state.activeClientId = state.clients[0].id;
+
+    // active campaign (per active client)
+    const clientCampaigns = state.campaigns.filter(c => c.clientId === state.activeClientId);
+    if (clientCampaigns.length && !clientCampaigns.find(c => c.id === state.activeCampaignId)) {
+      state.activeCampaignId = clientCampaigns[0].id;
+    }
+    if (!clientCampaigns.length) state.activeCampaignId = null;
+  }
+
+  function activeClient(){
+    return state.clients.find(c => c.id === state.activeClientId) || null;
+  }
+  function activeCampaign(){
+    return state.campaigns.find(c => c.id === state.activeCampaignId) || null;
+  }
+  function campaignObjectives(cid){
+    return state.objectives[cid] || [];
+  }
+  function campaignKpis(cid){
+    return state.kpis[cid] || [];
+  }
+  function campaignReports(cid){
+    return state.reports[cid] || [];
+  }
+
+  function badgeForStatus(status){
+    if (status === "Approved") return `<span class="badge b-ok">Approved</span>`;
+    if (status === "Edited") return `<span class="badge b-warn">Edited</span>`;
+    if (status === "Draft") return `<span class="badge b-grey">Draft</span>`;
+    return `<span class="badge b-grey">${status}</span>`;
+  }
+
+  // ---------- ONBOARDING ----------
+  const onboardingSteps = {
+    internal: [
+      {
+        title: "Clear, contextual SEO reporting.",
+        body: "Lucid helps you evaluate SEO performance based on defined objectives and KPIs — not just raw metrics.\n\nAll sections are editable drafts and require review before approval."
+      },
+      {
+        title: "Objectives come before metrics.",
+        body: "Campaigns are evaluated against defined objectives and KPIs.\n\nMetrics do not stand alone — they are interpreted within context."
+      },
+      {
+        title: "Start by defining context.",
+        body: "Add a client and define a campaign.\n\nYou can connect data sources now or later. Lucid will warn when insights are limited."
+      }
+    ],
+    external: [
+      {
+        title: "Lucid is not another SEO tool.",
+        body: "Lucid does not replace your SEO tools or expertise.\n\nIt helps you explain performance clearly by connecting data, objectives, and interpretation into a coherent report."
+      },
+      {
+        title: "What Lucid will never do.",
+        body: "Lucid will never change your data, guarantee outcomes, replace strategic judgment, or auto-execute actions.\n\nLucid assists interpretation — humans decide."
+      },
+      {
+        title: "The same data can mean different things.",
+        body: "Interpretation is influenced by client type, objectives, and selected KPIs.\n\nMetrics are never evaluated in isolation."
+      },
+      {
+        title: "Start by defining intent.",
+        body: "Begin by adding a client and defining a campaign.\n\nConnect data sources immediately or later. Lucid will clearly indicate when insights are limited."
+      }
+    ]
+  };
+
+  let obIndex = 0;
+  function showOnboarding(){
+    const steps = state.externalMode ? onboardingSteps.external : onboardingSteps.internal;
+    obIndex = 0;
+    $("#onboardingBackdrop").classList.add("show");
+    renderOnboarding(steps);
+  }
+  function renderOnboarding(steps){
+    const step = steps[obIndex];
+    $("#obTitle").textContent = step.title;
+    $("#obBody").textContent = step.body;
+    const dots = $("#obDots");
+    dots.innerHTML = "";
+    steps.forEach((_,i)=>{
+      const d = document.createElement("div");
+      d.className = "dot" + (i===obIndex ? " on" : "");
+      dots.appendChild(d);
+    });
+    $("#obNext").textContent = (obIndex === steps.length-1) ? "Go to Clients" : "Continue";
+  }
+  function closeOnboarding(){
+    state.onboardingSeen = true;
+    $("#onboardingBackdrop").classList.remove("show");
+    persist();
+    setScreen("clients");
+  }
+
+  // ---------- RENDER ----------
+  function renderTopbarSelects(){
+    ensureActiveClientCampaign();
+
+    const clientSel = $("#activeClientSelect");
+    clientSel.innerHTML = `<option value="">—</option>` + state.clients.map(c =>
+      `<option value="${c.id}" ${c.id===state.activeClientId ? "selected":""}>${c.name}</option>`
+    ).join("");
+
+    const campSel = $("#activeCampaignSelect");
+    const camps = state.campaigns.filter(c => c.clientId === state.activeClientId);
+    campSel.innerHTML = `<option value="">—</option>` + camps.map(c =>
+      `<option value="${c.id}" ${c.id===state.activeCampaignId ? "selected":""}>${c.title}</option>`
+    ).join("");
+
+    $("#externalMode").checked = !!state.externalMode;
+    $("#negativeMode").checked = !!state.negativeMode;
+  }
+
+  function renderClients(){
+    const tbody = $("#clientsTbody");
+    tbody.innerHTML = "";
+
+    if (!state.clients.length){
+      $("#clientsEmpty").textContent = "No clients yet. Add a client to begin.";
+    } else {
+      $("#clientsEmpty").textContent = "";
+    }
+
+    state.clients.forEach(c=>{
+      const gsc = c.gsc ? "Connected" : "Not connected";
+      const ga = c.ga ? "Connected" : "Not connected";
+      const integBadge = (!c.gsc) ? `<span class="badge b-warn">Limited</span>` : `<span class="badge b-ok">OK</span>`;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${c.name}</strong><div class="tiny">ID: ${c.id}</div></td>
+        <td>${c.domain}</td>
+        <td>${c.type}</td>
+        <td>${integBadge} <span class="tiny">GSC: ${gsc} / GA: ${ga}</span></td>
+        <td class="row wrap">
+          <button class="btn" data-act="setActiveClient" data-id="${c.id}">Set active</button>
+          <button class="btn danger" data-act="deleteClient" data-id="${c.id}">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const bannerHost = $("#clientsBanner");
+    bannerHost.innerHTML = "";
+    if (state.clients.length && !state.activeClientId){
+      bannerHost.innerHTML = banner("Select a client to begin.", "Use the Client dropdown to set an active client.");
+    }
+  }
+
+  function renderCampaigns(){
+    const hint = $("#campaignsHint");
+    const c = activeClient();
+    hint.textContent = c ? `Active client: ${c.name} (${c.domain})` : "Select a client first.";
+
+    const tbody = $("#campaignsTbody");
+    tbody.innerHTML = "";
+
+    const camps = state.campaigns.filter(x => x.clientId === state.activeClientId);
+    if (!camps.length){
+      $("#campaignsEmpty").textContent = c ? "No campaigns for this client. Create one." : "No active client selected.";
+    } else {
+      $("#campaignsEmpty").textContent = "";
+    }
+
+    camps.forEach(cp=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${cp.title}</strong></td>
+        <td>${cp.start || "—"} → ${cp.end || "—"}</td>
+        <td><span class="badge">${cp.status}</span></td>
+        <td class="row wrap">
+          <button class="btn" data-act="setActiveCampaign" data-id="${cp.id}">Set active</button>
+          <button class="btn danger" data-act="deleteCampaign" data-id="${cp.id}">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderOverview(){
+    const c = activeClient();
+    const cp = activeCampaign();
+    const box = $("#overviewSummary");
+
+    if (!c){
+      box.innerHTML = `<div class="muted">No active client selected.</div>`;
+      $("#dataLimitedBanner").innerHTML = "";
+      $("#recentReports").innerHTML = "—";
+      return;
+    }
+    if (!cp){
+      box.innerHTML = `<div class="muted">Client selected, but no active campaign yet.</div>`;
+      $("#dataLimitedBanner").innerHTML = "";
+      $("#recentReports").innerHTML = "—";
+      return;
+    }
+
+    const objN = campaignObjectives(cp.id).length;
+    const kpiN = campaignKpis(cp.id).length;
+    box.innerHTML = `
+      <div class="row wrap">
+        <span class="badge">Client: <strong style="margin-left:6px;">${c.name}</strong></span>
+        <span class="badge">Campaign: <strong style="margin-left:6px;">${cp.title}</strong></span>
+        <span class="badge">Objectives: <strong style="margin-left:6px;">${objN}</strong></span>
+        <span class="badge">KPIs: <strong style="margin-left:6px;">${kpiN}</strong></span>
+      </div>
+      <div class="spacer"></div>
+      <div class="muted">Campaigns connect objectives, KPIs, and reporting periods.</div>
+    `;
+
+    // Data limitation banner (trust moment)
+    const limited = !c.gsc;
+    $("#dataLimitedBanner").innerHTML = limited
+      ? banner("Some data sources are not connected.", "Insights may be limited for this period. Interpretation will be partial, not incorrect.")
+      : "";
+
+    const reps = campaignReports(cp.id);
+    $("#recentReports").innerHTML = reps.length
+      ? reps.slice(-3).reverse().map(r=>`• ${r.period} — <span class="badge">${r.status}</span>`).join("<br/>")
+      : "No reports yet.";
+  }
+
+  function renderObjectives(){
+    const cp = activeCampaign();
+    const host = $("#objectivesList");
+    host.innerHTML = "";
+
+    if (!cp){
+      $("#objectivesEmpty").textContent = "Select an active campaign first.";
+      return;
+    }
+    const list = campaignObjectives(cp.id);
+    if (!list.length){
+      $("#objectivesEmpty").textContent = "No objectives defined yet. Objectives describe what this campaign is trying to achieve from a business perspective.";
+      return;
+    }
+    $("#objectivesEmpty").textContent = "";
+
+    list.forEach(o=>{
+      const krs = o.krs || [];
+      const wrapper = document.createElement("div");
+      wrapper.className = "card";
+      wrapper.style.background = "rgba(255,255,255,.02)";
+      wrapper.style.marginBottom = "10px";
+      wrapper.innerHTML = `
+        <div class="row" style="justify-content:space-between; align-items:flex-start;">
+          <div>
+            <h2 style="margin:0;">${o.title}</h2>
+            <div class="muted">${o.desc || "—"}</div>
+            <div class="spacer"></div>
+            <div class="muted">Key Results: <strong>${krs.length}</strong></div>
+          </div>
+          <div class="row wrap">
+            <button class="btn" data-act="addKR" data-oid="${o.id}">Add KR</button>
+            <button class="btn danger" data-act="deleteObjective" data-oid="${o.id}">Delete</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="muted" style="margin-bottom:8px;">KRs translate objectives into measurable outcomes.</div>
+        <table class="table">
+          <thead><tr><th>KR</th><th>Metric</th><th>Target</th><th></th></tr></thead>
+          <tbody>
+            ${krs.map(kr => `
+              <tr>
+                <td>${kr.name}</td>
+                <td>${kr.metric}</td>
+                <td>${kr.target}</td>
+                <td><button class="btn danger" data-act="deleteKR" data-oid="${o.id}" data-krid="${kr.id}">Delete</button></td>
+              </tr>
+            `).join("") || `<tr><td colspan="4" class="muted">No key results yet.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+      host.appendChild(wrapper);
+    });
+  }
+
+  function renderKpis(){
+    const cp = activeCampaign();
+    const tbody = $("#kpisTbody");
+    tbody.innerHTML = "";
+
+    if (!cp){
+      $("#kpisEmpty").textContent = "Select an active campaign first.";
+      return;
+    }
+
+    const list = campaignKpis(cp.id);
+    if (!list.length){
+      $("#kpisEmpty").textContent = "No KPIs defined for this campaign. KPI-based evaluation is unavailable.";
+    } else {
+      $("#kpisEmpty").textContent = "";
+    }
+
+    list.forEach(k=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${k.name}</strong></td>
+        <td>${k.metric}</td>
+        <td>${k.target}</td>
+        <td>${k.tolerance}</td>
+        <td>${k.direction}</td>
+        <td><button class="btn danger" data-act="deleteKpi" data-id="${k.id}">Delete</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderGenerate(){
+    const cp = activeCampaign();
+    const c = activeClient();
+    const box = $("#dataCheckBox");
+
+    const ok = !!(c && cp);
+    if (!ok){
+      box.innerHTML = `
+        <div>
+          <strong>Not ready.</strong>
+          <div class="text">Select an active client and campaign first.</div>
+        </div>
+        <button class="close" id="refreshDataCheck">Refresh</button>
+      `;
+      $("#generateReportBtn").disabled = true;
+      return;
+    }
+
+    const limited = !c.gsc;
+    box.innerHTML = limited
+      ? `
+        <div>
+          <strong>Limited data availability.</strong>
+          <div class="text">Some data sources are not connected. The report may contain limited insights.</div>
+        </div>
+        <button class="close" id="refreshDataCheck">Refresh</button>
+      `
+      : `
+        <div>
+          <strong>Ready to draft.</strong>
+          <div class="text">Data sources are available for KPI evaluation.</div>
+        </div>
+        <button class="close" id="refreshDataCheck">Refresh</button>
+      `;
+    $("#generateReportBtn").disabled = false;
+    $("#refreshDataCheck").onclick = renderAll;
+  }
+
+  function renderReports(){
+    const cp = activeCampaign();
+    const c = activeClient();
+    const header = $("#reportHeader");
+
+    $("#exportCard").style.display = "none";
+    $("#exportResult").textContent = "";
+
+    if (!cp || !c){
+      header.textContent = "No active campaign. Generate a report after selecting client and campaign.";
+      $("#sectionsTbody").innerHTML = "";
+      $("#sectionDetailInner").textContent = "No section selected.";
+      $("#exportHint").textContent = "";
+      $("#firstReportBanner").innerHTML = "";
+      $("#negativeOverviewBanner").innerHTML = "";
+      return;
+    }
+
+    const reps = campaignReports(cp.id);
+    const r = reps[reps.length-1];
+
+    if (!r){
+      header.textContent = "No report yet. Go to Generate Report.";
+      $("#sectionsTbody").innerHTML = "";
+      $("#sectionDetailInner").textContent = "No section selected.";
+      $("#exportHint").textContent = "";
+      $("#firstReportBanner").innerHTML = "";
+      $("#negativeOverviewBanner").innerHTML = "";
+      return;
+    }
+
+    header.innerHTML = `<strong>SEO Performance Report</strong> — ${r.period} <span class="badge">${r.status}</span>`;
+
+    // First report experience banner (once per report)
+    if (!r.firstViewSeen){
+      $("#firstReportBanner").innerHTML = banner(
+        "How to review this report.",
+        "Each section is generated as a draft. Review, edit, and approve sections individually. Approved sections are locked for export.",
+        () => { r.firstViewSeen = true; persist(); renderReports(); }
+      );
+    } else {
+      $("#firstReportBanner").innerHTML = "";
+    }
+
+    // Negative mode overview banner
+    if (state.negativeMode){
+      $("#negativeOverviewBanner").innerHTML = banner(
+        "Performance overview for this period.",
+        "This report highlights areas where performance deviates from defined targets. Deviations are evaluated within the context of objectives, KPIs, and available data."
+      );
+    } else {
+      $("#negativeOverviewBanner").innerHTML = "";
+    }
+
+    // Sections list
+    const tbody = $("#sectionsTbody");
+    tbody.innerHTML = "";
+    r.sections.forEach(s=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${s.title}</strong></td>
+        <td>${badgeForStatus(s.status)}</td>
+        <td><button class="btn" data-act="openSection" data-sid="${s.id}">Open</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Export gating
+    const allApproved = r.sections.every(s => s.status === "Approved");
+    $("#goExportBtn").disabled = !allApproved;
+    $("#exportHint").textContent = allApproved
+      ? "All sections approved. Export is available."
+      : "All sections must be approved before export.";
+
+    $("#goExportBtn").onclick = ()=>{
+      $("#exportCard").style.display = "block";
+      $("#exportBanner").innerHTML = banner(
+        "Final check before export.",
+        "Only approved sections will be included in the exported report. This ensures the report reflects your reviewed interpretation."
+      );
+      $("#exportBtn").disabled = !allApproved;
+      $("#exportBtn").onclick = ()=>{
+        $("#exportResult").textContent = "Report exported successfully. (Demo)";
+      };
+    };
+  }
+
+  function renderAll(){
+    ensureActiveClientCampaign();
+    renderTopbarSelects();
+    renderClients();
+    renderCampaigns();
+    renderOverview();
+    renderObjectives();
+    renderKpis();
+    renderGenerate();
+    renderReports();
+    persist();
+  }
+
+  // ---------- UI COMPONENTS ----------
+  function banner(title, text, onClose){
+    const id = "b_" + uid();
+    setTimeout(()=>{
+      const btn = document.getElementById(id);
+      if (btn && onClose){
+        btn.onclick = onClose;
+      } else if (btn){
+        btn.onclick = ()=> btn.closest(".banner").remove();
+      }
+    }, 0);
+
+    return `
+      <div class="banner">
+        <div>
+          <strong>${title}</strong>
+          <div class="text">${text}</div>
+        </div>
+        <button class="close" id="${id}">Dismiss</button>
+      </div>
+    `;
+  }
+
+  // ---------- EVENTS ----------
+  // Nav
+  $$(".nav button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      setScreen(btn.dataset.nav);
+    });
+  });
+
+  // Topbar selects
+  $("#activeClientSelect").addEventListener("change", (e)=>{
+    state.activeClientId = e.target.value || null;
+    state.activeCampaignId = null;
+    renderAll();
+  });
+  $("#activeCampaignSelect").addEventListener("change", (e)=>{
+    state.activeCampaignId = e.target.value || null;
+    renderAll();
+  });
+
+  $("#externalMode").addEventListener("change", (e)=>{
+    state.externalMode = !!e.target.checked;
+    persist();
+  });
+  $("#negativeMode").addEventListener("change", (e)=>{
+    state.negativeMode = !!e.target.checked;
+    renderAll();
+  });
+  $("#resetBtn").addEventListener("click", resetAll);
+
+  // Login
+  $("#loginBtn").addEventListener("click", ()=>{
+    state.loggedIn = true;
+    persist();
+    if (!state.onboardingSeen){
+      showOnboarding();
+    } else {
+      setScreen("clients");
+    }
+  });
+
+  // Onboarding controls
+  $("#obSkip").addEventListener("click", closeOnboarding);
+  $("#obNext").addEventListener("click", ()=>{
+    const steps = state.externalMode ? onboardingSteps.external : onboardingSteps.internal;
+    if (obIndex < steps.length - 1){
+      obIndex++;
+      renderOnboarding(steps);
+    } else {
+      closeOnboarding();
+    }
+  });
+
+  // Clients: open/close form
+  $("#openAddClient").addEventListener("click", ()=>{
+    $("#clientFormCard").style.display = "block";
+    $("#clientFormTitle").textContent = "Add New Client";
+    $("#clientName").value = "";
+    $("#clientDomain").value = "";
+    $("#gscConnected").checked = false;
+    $("#gaConnected").checked = false;
+  });
+  $("#cancelClientBtn").addEventListener("click", ()=>{
+    $("#clientFormCard").style.display = "none";
+  });
+  $("#gscConnected").addEventListener("change", ()=>{
+    $("#integrationHint").textContent = $("#gscConnected").checked ? "Connected." : "Data from this source is currently unavailable.";
+  });
+
+  $("#saveClientBtn").addEventListener("click", ()=>{
+    const name = $("#clientName").value.trim();
+    const domain = $("#clientDomain").value.trim();
+    if (!name || !domain) { alert("Client name and domain are required."); return; }
+
+    const c = {
+      id: uid(),
+      name,
+      domain,
+      type: $("#clientType").value,
+      gsc: $("#gscConnected").checked,
+      ga: $("#gaConnected").checked,
+    };
+    state.clients.push(c);
+    state.activeClientId = c.id;
+    state.activeCampaignId = null;
+
+    $("#clientFormCard").style.display = "none";
+    renderAll();
+  });
+
+  // Campaigns: open/close form
+  $("#openAddCampaign").addEventListener("click", ()=>{
+    if (!state.activeClientId){ alert("Select an active client first."); return; }
+    $("#campaignFormCard").style.display = "block";
+    $("#campaignTitle").value = "";
+    $("#campaignStart").value = "";
+    $("#campaignEnd").value = "";
+    $("#campaignStatus").value = "Active";
+  });
+  $("#cancelCampaignBtn").addEventListener("click", ()=> $("#campaignFormCard").style.display = "none");
+  $("#saveCampaignBtn").addEventListener("click", ()=>{
+    if (!state.activeClientId){ alert("Select an active client first."); return; }
+    const title = $("#campaignTitle").value.trim();
+    if (!title){ alert("Campaign title is required."); return; }
+    const cp = {
+      id: uid(),
+      clientId: state.activeClientId,
+      title,
+      start: $("#campaignStart").value,
+      end: $("#campaignEnd").value,
+      status: $("#campaignStatus").value,
+    };
+    state.campaigns.push(cp);
+    state.activeCampaignId = cp.id;
+    $("#campaignFormCard").style.display = "none";
+    renderAll();
+  });
+
+  // Table actions (clients/campaigns/sections)
+  document.addEventListener("click", (e)=>{
+    const t = e.target;
+    if (!(t instanceof HTMLElement)) return;
+    const act = t.dataset.act;
+    if (!act) return;
+
+    if (act === "setActiveClient"){
+      state.activeClientId = t.dataset.id;
+      state.activeCampaignId = null;
+      renderAll();
+    }
+    if (act === "deleteClient"){
+      const id = t.dataset.id;
+      state.clients = state.clients.filter(c => c.id !== id);
+      state.campaigns = state.campaigns.filter(cp => cp.clientId !== id);
+      if (state.activeClientId === id){ state.activeClientId = null; state.activeCampaignId = null; }
+      renderAll();
+    }
+
+    if (act === "setActiveCampaign"){
+      state.activeCampaignId = t.dataset.id;
+      renderAll();
+    }
+    if (act === "deleteCampaign"){
+      const id = t.dataset.id;
+      state.campaigns = state.campaigns.filter(cp => cp.id !== id);
+      delete state.objectives[id];
+      delete state.kpis[id];
+      delete state.reports[id];
+      if (state.activeCampaignId === id) state.activeCampaignId = null;
+      renderAll();
+    }
+
+    if (act === "deleteObjective"){
+      const cp = activeCampaign(); if (!cp) return;
+      const oid = t.dataset.oid;
+      state.objectives[cp.id] = (state.objectives[cp.id]||[]).filter(o => o.id !== oid);
+      renderAll();
+    }
+
+    if (act === "addKR"){
+      const cp = activeCampaign(); if (!cp) return;
+      const oid = t.dataset.oid;
+      const name = prompt("KR name (e.g., Increase qualified leads)");
+      if (!name) return;
+      const metric = prompt("Metric (e.g., Organic leads)");
+      if (!metric) return;
+      const target = prompt("Target (e.g., +20%)");
+      if (!target) return;
+
+      const objs = state.objectives[cp.id] || [];
+      const obj = objs.find(o => o.id === oid);
+      obj.krs = obj.krs || [];
+      obj.krs.push({id: uid(), name, metric, target});
+      state.objectives[cp.id] = objs;
+      renderAll();
+    }
+
+    if (act === "deleteKR"){
+      const cp = activeCampaign(); if (!cp) return;
+      const oid = t.dataset.oid;
+      const krid = t.dataset.krid;
+      const objs = state.objectives[cp.id] || [];
+      const obj = objs.find(o => o.id === oid);
+      obj.krs = (obj.krs||[]).filter(x => x.id !== krid);
+      state.objectives[cp.id] = objs;
+      renderAll();
+    }
+
+    if (act === "deleteKpi"){
+      const cp = activeCampaign(); if (!cp) return;
+      const id = t.dataset.id;
+      state.kpis[cp.id] = (state.kpis[cp.id]||[]).filter(k => k.id !== id);
+      renderAll();
+    }
+
+    if (act === "openSection"){
+      const sid = t.dataset.sid;
+      openSection(sid);
+    }
+  });
+
+  // Overview go buttons
+  $$("[data-go]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      setScreen(btn.dataset.go);
+    });
+  });
+
+  // Objectives add
+  $("#addObjectiveBtn").addEventListener("click", ()=>{
+    const cp = activeCampaign();
+    if (!cp){ alert("Select an active campaign first."); return; }
+    const title = prompt("Objective title (outcome-oriented)");
+    if (!title) return;
+    const desc = prompt("Objective description (optional)") || "";
+    state.objectives[cp.id] = state.objectives[cp.id] || [];
+    state.objectives[cp.id].push({id: uid(), title, desc, krs: []});
+    renderAll();
+  });
+
+  // KPIs add
+  $("#addKpiBtn").addEventListener("click", ()=>{
+    const cp = activeCampaign();
+    const c = activeClient();
+    if (!cp || !c){ alert("Select active client and campaign first."); return; }
+    if (!c.gsc){
+      if (!confirm("This metric requires a connected data source. Add KPI anyway?")) return;
+    }
+    const name = prompt("KPI name (e.g., Organic clicks)");
+    if (!name) return;
+    const metric = prompt("Metric (e.g., GSC Clicks)");
+    if (!metric) return;
+    const target = prompt("Target value (e.g., 12000)");
+    if (!target) return;
+    const tolerance = prompt("Tolerance (e.g., ±10%)", "±10%");
+    const direction = prompt("Direction (Increase/Decrease)", "Increase");
+
+    state.kpis[cp.id] = state.kpis[cp.id] || [];
+    state.kpis[cp.id].push({id: uid(), name, metric, target, tolerance: tolerance||"—", direction: direction||"—"});
+    renderAll();
+  });
+
+  // Use recommended KPIs
+  $("#useRecommendedKpis").addEventListener("click", ()=>{
+    const cp = activeCampaign();
+    if (!cp){ alert("Select an active campaign first."); return; }
+    const defaults = [
+      {name:"Organic Clicks", metric:"GSC Clicks", target:"12000", tolerance:"±10%", direction:"Increase"},
+      {name:"Organic Impressions", metric:"GSC Impressions", target:"450000", tolerance:"±12%", direction:"Increase"},
+      {name:"Avg Position", metric:"GSC Avg Position", target:"< 18", tolerance:"±8%", direction:"Decrease"}
+    ];
+    state.kpis[cp.id] = state.kpis[cp.id] || [];
+    defaults.forEach(d => state.kpis[cp.id].push({id: uid(), ...d}));
+    renderAll();
+  });
+
+  // Generate flow
+  $("#toStep2Btn").addEventListener("click", ()=>{
+    const p = $("#reportPeriod").value.trim();
+    if (!p){ alert("Enter a reporting period."); return; }
+    alert("Step 2 ready: check data availability and generate.");
+  });
+
+  $("#generateReportBtn").addEventListener("click", ()=>{
+    const c = activeClient();
+    const cp = activeCampaign();
+    if (!c || !cp){ alert("Select active client & campaign first."); return; }
+
+    const period = $("#reportPeriod").value.trim() || "March 2026";
+    state.reports[cp.id] = state.reports[cp.id] || [];
+
+    const report = {
+      id: uid(),
+      period,
+      status: "Draft",
+      firstViewSeen: false,
+      sections: SECTION_TEMPLATES.map(title => ({
+        id: uid(),
+        title,
+        status: "Draft",
+        text: draftFor(title, state.negativeMode, !!c.gsc),
+        approved: false,
+      }))
+    };
+
+    // Add first-report expectation reset (implicitly via banner in Reports)
+    state.reports[cp.id].push(report);
+    persist();
+
+    // show progress
+    $("#genProgress").style.display = "block";
+    setProgress(1, "Fetching performance data…");
+    setTimeout(()=> setProgress(2, "Evaluating KPIs…"), 600);
+    setTimeout(()=> setProgress(3, "Preparing insight drafts…"), 1200);
+    setTimeout(()=>{
+      $("#genProgress").style.display = "none";
+      setScreen("reports");
+    }, 1700);
+  });
+
+  function setProgress(step, text){
+    $("#progressText").textContent = text;
+    $("#p1").className = "badge" + (step>=1 ? " b-ok" : "");
+    $("#p2").className = "badge" + (step>=2 ? " b-ok" : "");
+    $("#p3").className = "badge" + (step>=3 ? " b-ok" : "");
+  }
+
+  // Section detail
+  function openSection(sectionId){
+    const cp = activeCampaign();
+    const reps = campaignReports(cp.id);
+    const r = reps[reps.length-1];
+    const s = r.sections.find(x => x.id === sectionId);
+    if (!s) return;
+
+    const locked = (s.status === "Approved");
+    const c = activeClient();
+
+    const aiLabel = `
+      <div class="banner" style="margin-top:0;">
+        <div>
+          <strong>AI-generated draft (for review)</strong>
+          <div class="text">Based on defined objectives, KPIs, and available data.</div>
+        </div>
+        <span class="badge b-grey">Draft</span>
+      </div>
+    `;
+
+    const negativeKpiNote = state.negativeMode
+      ? `<div class="banner">
+           <div>
+             <strong>KPI status reflects alignment with targets.</strong>
+             <div class="text">It does not imply effort, strategy quality, or execution intent.</div>
+           </div>
+           <button class="close" onclick="this.closest('.banner').remove()">Dismiss</button>
+         </div>`
+      : "";
+
+    const dataNotice = (!c.gsc)
+      ? `<div class="banner">
+           <div>
+             <strong>This draft is based on limited data availability.</strong>
+             <div class="text">Interpretation will be partial, not incorrect.</div>
+           </div>
+           <button class="close" onclick="this.closest('.banner').remove()">Dismiss</button>
+         </div>`
+      : "";
+
+    $("#sectionDetailInner").innerHTML = `
+      <div class="${locked ? "lock":""}">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2 style="margin:0;">${s.title}</h2>
+            <div class="muted">Review and edit before approval.</div>
+          </div>
+          <div class="row wrap">
+            <button class="btn" id="rephraseBtn">Rephrase draft</button>
+            <button class="btn primary" id="saveDraftBtn">Save Draft</button>
+            <button class="btn primary" id="approveBtn">Approve Section</button>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        ${aiLabel}
+        ${dataNotice}
+        ${negativeKpiNote}
+
+        <div class="spacer"></div>
+        <div class="split">
+          <div>
+            <label class="muted">Content</label>
+            <textarea id="sectionText">${escapeHtml(s.text)}</textarea>
+            <div class="spacer"></div>
+            <div class="muted">Approved sections are locked and included in export.</div>
+          </div>
+          <div>
+            <label class="muted">Context Panel</label>
+            <div class="card" style="background:rgba(255,255,255,.02);">
+              <div class="muted" style="margin-bottom:8px;">Context helps explain why this section is evaluated the way it is.</div>
+              <div class="hr"></div>
+              <div class="muted"><strong>Objective reminder</strong></div>
+              <div class="tiny">${objectiveReminder(cp.id)}</div>
+              <div class="spacer"></div>
+              <div class="muted"><strong>Relevant KPIs</strong></div>
+              <div class="tiny">${kpiSummary(cp.id)}</div>
+              <div class="spacer"></div>
+              <div class="muted"><strong>Notes</strong></div>
+              <div class="tiny">Status is evaluated relative to defined targets and tolerance ranges.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="banner">
+          <div>
+            <strong>Approval note</strong>
+            <div class="text">Approved sections reflect reviewed interpretation, not endorsement of results.</div>
+          </div>
+          <button class="close" onclick="this.closest('.banner').remove()">Dismiss</button>
+        </div>
+      </div>
+
+      ${locked ? `<div class="banner"><div><strong>Section approved.</strong><div class="text">This section is locked for export.</div></div><button class="close" onclick="this.closest('.banner').remove()">Dismiss</button></div>` : ""}
+    `;
+
+    // wire interactions
+    if (!locked){
+      $("#rephraseBtn").onclick = ()=>{
+        const ta = $("#sectionText");
+        ta.value = rephrase(ta.value);
+      };
+      $("#saveDraftBtn").onclick = ()=>{
+        const ta = $("#sectionText");
+        s.text = ta.value;
+        s.status = "Edited";
+        persist();
+        renderReports();
+      };
+      $("#approveBtn").onclick = ()=>{
+        const ta = $("#sectionText");
+        s.text = ta.value;
+        s.status = "Approved";
+        // If all sections approved, report becomes Approved
+        if (r.sections.every(x => x.status === "Approved")) r.status = "Approved";
+        persist();
+        renderReports();
+        openSection(s.id);
+      };
+    } else {
+      // already approved: keep text view only
+    }
+  }
+
+  function objectiveReminder(campaignId){
+    const objs = campaignObjectives(campaignId);
+    if (!objs.length) return "No objectives defined yet.";
+    return objs.slice(0,2).map(o => `• ${o.title}`).join("<br/>") + (objs.length>2 ? "<br/>• …" : "");
+  }
+  function kpiSummary(campaignId){
+    const k = campaignKpis(campaignId);
+    if (!k.length) return "No KPIs defined for this campaign.";
+    // Simulate status distribution
+    const on = state.negativeMode ? 1 : Math.max(1, Math.floor(k.length/2));
+    const off = state.negativeMode ? Math.min(2, k.length-1) : 0;
+    const na = Math.max(0, k.length - on - off);
+    return `On Track: ${on}<br/>Needs Attention: ${na}<br/>Off Track: ${off}`;
+  }
+
+  function draftFor(title, negativeMode, hasGsc){
+    const limited = !hasGsc;
+    const common = limited
+      ? "This draft is based on limited data availability. Some insights may be partial for this period.\n\n"
+      : "";
+    if (title === "Executive Summary"){
+      if (negativeMode){
+        return common + "Performance deviated from defined targets for this period.\n\nThis summary highlights where KPIs were below plan and provides context for interpretation before outlining potential focus areas.\n\nWhile direct causation cannot be confirmed, timing and campaign context may be relevant when interpreting changes.";
+      }
+      return common + "This period shows generally stable progress against defined objectives and KPIs.\n\nKey changes appear across visibility and traffic signals, with interpretation grounded in campaign intent.\n\nReview and refine wording before approval.";
+    }
+    if (title === "KPI Status"){
+      if (negativeMode){
+        return common + "Several KPIs are currently below target for this period.\n\nThis indicates deviation from plan, not failure. Review tolerance ranges and objective alignment to interpret impact appropriately.";
+      }
+      return common + "KPIs are evaluated against defined targets and tolerance ranges.\n\nThis section summarizes on-track and attention areas to support structured discussion.";
+    }
+    if (title === "Directional Recommendations"){
+      if (limited){
+        return "No directional recommendation is generated due to limited or inconclusive signals.\n\nOnce data is available, this section can be refined with clearer focus areas for the next period.";
+      }
+      if (negativeMode){
+        return "Recommendations are high-level focus areas for the next period, not prescriptive actions.\n\nGiven deviation from targets, consider prioritizing the highest-impact pages and queries aligned with campaign objectives.\n\nReview this draft and adjust based on real-world constraints.";
+      }
+      return "Recommendations are high-level focus areas for the next period, not prescriptive actions.\n\nConsider reinforcing winning themes and addressing areas that require monitoring based on KPI signals.";
+    }
+    if (title === "Context Notes"){
+      return "During this reporting period, a Google update was rolled out. While direct causation cannot be confirmed, the timing may be relevant when interpreting performance changes.";
+    }
+    // generic
+    if (negativeMode){
+      return common + "This section summarizes observed changes for the selected period.\n\nWhere performance deviates from plan, interpretation is provided without assigning causation or urgency.\n\nRefine wording as needed before approval.";
+    }
+    return common + "This section summarizes observed changes for the selected period.\n\nInterpretation is based on current data and defined KPIs, within this period.\n\nRefine wording as needed before approval.";
+  }
+
+  function rephrase(text){
+    // very light, non-LLM fake rephrase for wireflow
+    const swaps = [
+      ["This section", "This part of the report"],
+      ["summarizes", "outlines"],
+      ["observed", "noted"],
+      ["Interpretation", "Interpretation (draft)"],
+      ["may be", "could be"],
+      ["appears to", "seems to"]
+    ];
+    let out = text;
+    swaps.forEach(([a,b])=>{
+      out = out.replace(a, b);
+    });
+    return out + "\n\n(Rephrased draft — underlying insight unchanged.)";
+  }
+
+  function escapeHtml(s){
+    return (s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  }
+
+  // ---------- INIT ----------
+  load();
+  renderTopbarSelects();
+  renderAll();
+
+  // Guard: if not logged in, keep login active
+  if (!state.loggedIn){
+    setScreen("login");
+  } else {
+    // show a sensible landing
+    setScreen("clients");
+  }
+</script>
+</body>
+</html>
